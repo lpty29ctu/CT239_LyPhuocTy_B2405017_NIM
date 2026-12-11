@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi NIM - CT239</title>
+    <link rel="icon" type="image/x-icon" href="logo.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- THANH ĐIỀU HƯỚNG (NAVBAR) -->
+    <nav class="navbar">
+        <div class="brand-group">
+            <img src="logo.ico" alt="NIM Logo" class="nav-logo">
+            <span class="brand-badge">NIM GAME</span>
+            <div class="logo-text">
+                NIÊN LUẬN CƠ SỞ NGÀNH KỸ THUẬT PHẦN MỀM CT239 &bull; SV: <strong>LÝ PHƯỚC TỶ</strong> &bull; MSSV: <strong>B2405017</strong>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="mode-info" id="nav-mode-info" style="display: none;">
+                <span class="mode-label">Chế độ:</span>
+                <span id="display-mode" class="mode-badge">Người vs Máy</span>
+            </div>
+            <button type="button" id="sound-toggle-btn" class="nav-icon-btn" title="Bật/tắt hiệu ứng âm thanh">
+                🔊 <span class="btn-label">Âm thanh</span>
+            </button>
+            <button type="button" id="open-rules-nav-btn" class="rules-nav-btn" title="Xem luật chơi và hướng dẫn">
+                📖 Luật chơi
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MÀN HÌNH 1: THIẾT LẬP BAN ĐẦU ================= -->
+    <div id="setup-screen" class="screen">
+        <div class="setup-layout">
+            <!-- CỘT TRÁI: CẤU HÌNH VÁN ĐẤU -->
+            <div class="setup-box setup-config-col">
+                <div class="setup-header">
+                    <div class="setup-logo-wrap">
+                        <img src="logo.ico" alt="Logo Trò chơi NIM" class="setup-logo">
+                    </div>
+                    <div class="setup-title-wrap">
+                        <h1 class="title">THIẾT LẬP TRÒ CHƠI NIM</h1>
+                        <p class="subtitle">Trò chơi toán học chiến thuật đối kháng với thông tin hoàn hảo</p>
+                    </div>
+                </div>
+
+                <!-- 1. Chế độ chơi (Mode Cards) -->
+                <div class="input-group">
+                    <label>1. Chọn chế độ chơi:</label>
+                    <div class="mode-cards-grid">
+                        <button type="button" class="mode-card active" data-mode="pvc">
+                            <span class="mode-card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="4" y="5" width="16" height="12" rx="3"></rect>
+                                    <circle cx="9.5" cy="11" r="1.2" fill="currentColor"></circle>
+                                    <circle cx="14.5" cy="11" r="1.2" fill="currentColor"></circle>
+                                    <path d="M9 20h6M12 17v3M12 2v3"></path>
+                                </svg>
+                            </span>
+                            <span class="mode-card-text">
+                                <strong>Người vs Máy</strong>
+                                <small>Đấu với AI chiến thuật</small>
+                            </span>
+                        </button>
+                        <button type="button" class="mode-card" data-mode="pvp">
+                            <span class="mode-card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="8" r="3"></circle>
+                                    <path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5"></path>
+                                    <circle cx="16.5" cy="9" r="2.5"></circle>
+                                    <path d="M16 14.5c2.7.3 5 1.8 5 4.5"></path>
+                                </svg>
+                            </span>
+                            <span class="mode-card-text">
+                                <strong>Người vs Người</strong>
+                                <small>2 người chơi đối kháng</small>
+                            </span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="game-mode-select" value="pvc">
+                </div>
+
+                <!-- Tùy chọn riêng cho Người vs Máy -->
+                <div class="pvc-options-box" id="pvc-options">
+                    <div class="sub-option-row">
+                        <span class="sub-option-label">Độ khó AI:</span>
+                        <div class="segmented-group" id="difficulty-group">
+                            <button type="button" class="seg-btn" data-diff="easy">Dễ</button>
+                            <button type="button" class="seg-btn" data-diff="medium">Trung bình</button>
+                            <button type="button" class="seg-btn active" data-diff="hard">Khó (Nim-Sum)</button>
+                        </div>
+                    </div>
+                    <div class="sub-option-row">
+                        <span class="sub-option-label">Quyền đi trước:</span>
+                        <div class="segmented-group" id="first-turn-group">
+                            <button type="button" class="seg-btn active" data-first="1">Bạn đi trước</button>
+                            <button type="button" class="seg-btn" data-first="2">Máy đi trước</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Kiểu sinh & Số lượng cột -->
+                <div class="input-group">
+                    <div class="label-row">
+                        <label for="pile-count-input">2. Số lượng cột &amp; kiểu sinh:</label>
+                        <div class="segmented-group compact" id="gen-style-group">
+                            <button type="button" class="seg-btn active" data-style="staircase">Bậc thang</button>
+                            <button type="button" class="seg-btn" data-style="random">Ngẫu nhiên</button>
+                        </div>
+                    </div>
+                    <input type="number" id="pile-count-input" class="custom-input" min="1" max="500" placeholder="Bỏ trống để tạo ngẫu nhiên (3 - 5 cột)...">
+                    <div class="preset-row">
+                        <span class="preset-label">Chọn nhanh:</span>
+                        <button type="button" class="preset-chip active" data-count="">Ngẫu nhiên</button>
+                        <button type="button" class="preset-chip" data-count="5">5 cột</button>
+                        <button type="button" class="preset-chip" data-count="15">15 cột</button>
+                        <button type="button" class="preset-chip" data-count="50">50 cột</button>
+                        <button type="button" class="preset-chip" data-count="100">100 cột</button>
+                        <button type="button" class="preset-chip" data-count="200">200 cột</button>
+                    </div>
+                    <p class="hint" id="setup-hint">* Nếu bỏ trống, hệ thống tự sinh ngẫu nhiên từ 3 đến 5 cột theo hình bậc thang.</p>
+                </div>
+
+                <div class="setup-actions">
+                    <button id="start-game-btn" class="btn primary-btn btn-large">▶ BẮT ĐẦU VÁN MỚI</button>
+                    <button id="load-game-btn" class="btn secondary-btn btn-large" style="display: none;">↺ TIẾP TỤC VÁN ĐANG DỞ</button>
+                    <button type="button" id="open-rules-setup-btn" class="btn rules-outline-btn btn-large">📖 TÌM HIỂU LUẬT CHƠI &amp; CHIẾN THUẬT</button>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: XEM TRƯỚC TRỰC TIẾP BÀN CHƠI -->
+            <aside class="setup-box setup-preview-col">
+                <div class="preview-header">
+                    <div>
+                        <span class="preview-kicker">XEM TRƯỚC TRẠNG THÁI</span>
+                        <h2 class="preview-title">Mô phỏng bàn chơi</h2>
+                    </div>
+                    <button type="button" id="reroll-preview-btn" class="reroll-btn" title="Tạo mẫu ngẫu nhiên mới">
+                        🎲 Tạo mẫu mới
+                    </button>
+                </div>
+
+                <div class="preview-stage">
+                    <div id="setup-preview-bars" class="preview-bars"></div>
+                </div>
+
+                <div class="preview-metrics">
+                    <div class="metric-tile">
+                        <span>Số cột</span>
+                        <strong id="preview-piles-count">4</strong>
+                    </div>
+                    <div class="metric-tile">
+                        <span>Tổng vật</span>
+                        <strong id="preview-total-items">10</strong>
+                    </div>
+                    <div class="metric-tile">
+                        <span>Nim-Sum (S)</span>
+                        <strong id="preview-nim-sum">0</strong>
+                    </div>
+                    <div class="metric-tile">
+                        <span>Kiểu vẽ</span>
+                        <strong id="preview-render-mode">Khối 3D</strong>
+                    </div>
+                </div>
+
+                <div class="preview-note" id="preview-note">
+                    Chế độ Khối gạch 3D giúp căn thẳng hàng tuyệt đối giữa các cột. Khi vượt quá 35 cột, giao diện tự chuyển sang Thanh cột hiệu năng cao.
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH 2: TRÒ CHƠI CHÍNH ================= -->
+    <div id="game-screen" class="screen" style="display: none;">
+        <main class="game-container">
+            <!-- Thanh thông tin trạng thái ván đấu -->
+            <header class="game-header">
+                <div class="turn-card">
+                    <span class="turn-dot" id="turn-dot"></span>
+                    <div class="turn-text-group">
+                        <h2>Lượt của: <span id="current-turn" class="highlight-text">BẠN</span></h2>
+                        <span class="ai-diff-tag" id="ai-diff-tag">AI: Khó</span>
+                    </div>
+                </div>
+
+                <div class="stats-bar">
+                    <div class="stat-pill">
+                        <span>Cột còn:</span>
+                        <strong id="remaining-piles-stat">0 / 0</strong>
+                    </div>
+                    <div class="stat-pill">
+                        <span>Tổng vật:</span>
+                        <strong id="total-items-stat">0</strong>
+                    </div>
+                    <div class="stat-pill">
+                        <span>Lượt:</span>
+                        <strong id="turn-count-stat">0</strong>
+                    </div>
+                    <div class="stat-pill">
+                        <span>⏱</span>
+                        <strong id="timer-stat">00:00</strong>
+                    </div>
+                    <div class="last-action-pill" id="last-action-msg">
+                        Click chọn vật, nhấp đúp (Double-click) để lấy ngay!
+                    </div>
+                </div>
+
+                <div class="header-tools">
+                    <button type="button" id="toggle-nimsum-btn" class="tool-btn" title="Phân tích chiến thuật Nim-Sum">
+                        🔍 <span class="tool-label">Nim-Sum</span>
+                    </button>
+                    <button type="button" id="undo-btn" class="tool-btn" title="Hoàn tác nước đi (Ctrl+Z)" disabled>
+                        ↩ <span class="tool-label">Hoàn tác</span>
+                    </button>
+                    <button type="button" id="history-toggle-btn" class="tool-btn" title="Xem lịch sử các nước đi">
+                        📜 <span class="tool-label">Lịch sử</span>
+                    </button>
+                    <div class="view-switcher" title="Chuyển đổi kiểu hiển thị">
+                        <button type="button" id="view-skyline-btn" class="view-btn active">📊 Biểu đồ</button>
+                        <button type="button" id="view-grid-btn" class="view-btn">🔢 Lưới</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Thanh phân tích Nim-Sum trực quan (ẩn mặc định) -->
+            <div id="nimsum-panel" class="nimsum-panel" style="display: none;">
+                <div class="nimsum-panel-left">
+                    <span class="nimsum-chip" id="nimsum-value-chip">S = 0 (000₂)</span>
+                    <span class="nimsum-status-badge" id="nimsum-status-badge">Thế cân bằng</span>
+                </div>
+                <div class="nimsum-hint-text" id="nimsum-hint-text">
+                    Mọi nước đi lúc này đều khiến Nim-Sum khác 0.
+                </div>
+            </div>
+
+            <!-- Không gian bàn chơi + Ngăn kéo lịch sử -->
+            <div class="board-workspace">
+                <section class="board-wrapper">
+                    <div class="piles-container" id="piles-container"></div>
+                    <div class="board-plinth"></div>
+                    <div id="board-tooltip" class="board-tooltip" style="display: none;"></div>
+                    <div id="ai-thinking-banner" class="ai-thinking-banner" style="display: none;">
+                        <span class="spinner-dot"></span> Máy tính đang phân tích nước đi Nim-Sum...
+                    </div>
+                </section>
+
+                <!-- Ngăn kéo lịch sử nước đi -->
+                <aside id="history-drawer" class="history-drawer" style="display: none;">
+                    <div class="history-header">
+                        <h3>📜 Lịch sử nước đi</h3>
+                        <button type="button" id="close-history-btn" class="drawer-close-btn" title="Đóng">&times;</button>
+                    </div>
+                    <div id="history-list" class="history-list">
+                        <div class="history-empty">Chưa có nước đi nào được thực hiện.</div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Thanh điều chỉnh nhanh số lượng và nút hành động -->
+            <footer class="controls-bar">
+                <div class="selection-panel" id="selection-panel">
+                    <div class="selection-info" id="selection-info">
+                        Chưa chọn cột nào <span class="sub-hint">(Click 1 lần để chọn số lượng, <strong>Double-click</strong> để lấy vật ngay)</span>
+                    </div>
+                    <div class="selection-adjuster" id="selection-adjuster" style="display: none;">
+                        <button type="button" id="dec-qty-btn" class="qty-btn" title="Giảm 1">−</button>
+                        <input type="range" id="qty-slider" class="qty-slider" min="1" max="1" value="1">
+                        <button type="button" id="inc-qty-btn" class="qty-btn" title="Tăng 1">+</button>
+                        <input type="number" id="qty-number-input" class="qty-number-input" min="1" max="1" value="1">
+                        <button type="button" id="max-qty-btn" class="qty-max-btn" title="Lấy toàn bộ cột này">Lấy hết</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="confirm-btn" class="btn primary-btn">LẤY VẬT</button>
+                    <button id="reset-btn" class="btn secondary-btn">VỀ MÀN HÌNH CHÍNH</button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ================= MÀN HÌNH 3: KẾT QUẢ TRÒ CHƠI ================= -->
+    <div id="winner-screen" class="screen" style="display: none;">
+        <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+        <div class="setup-box winner-box">
+            <div class="winner-trophy" id="winner-icon">🏆</div>
+            <h1 class="title winner-title">TRÒ CHƠI KẾT THÚC!</h1>
+            <h2 id="winner-name" class="winner-subtitle">Người chơi 1 chiến thắng!</h2>
+            <p id="winner-detail" class="winner-detail">Tất cả các cột đã được lấy hết.</p>
+
+            <div class="winner-stats-grid">
+                <div class="winner-stat-card">
+                    <span>Tổng số lượt</span>
+                    <strong id="win-stat-turns">0</strong>
+                </div>
+                <div class="winner-stat-card">
+                    <span>Thời gian</span>
+                    <strong id="win-stat-time">00:00</strong>
+                </div>
+                <div class="winner-stat-card">
+                    <span>Số cột ban đầu</span>
+                    <strong id="win-stat-piles">0</strong>
+                </div>
+                <div class="winner-stat-card">
+                    <span>Chế độ chơi</span>
+                    <strong id="win-stat-mode">PvC</strong>
+                </div>
+            </div>
+
+            <div class="winner-actions">
+                <button id="play-again-btn" class="btn primary-btn btn-large">↻ CHƠI LẠI CÙNG CẤU HÌNH</button>
+                <button id="back-home-btn" class="btn secondary-btn btn-large">🏠 VỀ MÀN HÌNH CHÍNH</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL LUẬT CHƠI & CHIẾN THUẬT ================= -->
+    <div id="rules-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <img src="logo.ico" alt="Logo" class="modal-logo">
+                    <h2>LUẬT CHƠI &amp; NGUYÊN LÝ TRÒ CHƠI NIM</h2>
+                </div>
+                <button type="button" id="close-rules-btn" class="modal-close-btn" title="Đóng">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="rule-section">
+                    <h3>1. Giới thiệu bài toán NIM</h3>
+                    <p>
+                        <strong>Trò chơi NIM</strong> là một trò chơi toán học đối kháng dành cho <strong>2 người chơi</strong> (hoặc <strong>Người đấu với Máy</strong>) với <em>thông tin hoàn hảo</em> — cả hai bên đều quan sát được toàn bộ trạng thái bàn chơi ở mọi thời điểm và hoàn toàn không có yếu tố may rủi như tung xúc xắc.
+                    </p>
+                </div>
+
+                <div class="rule-section">
+                    <h3>2. Luật chơi tiêu chuẩn</h3>
+                    <ul class="rule-list">
+                        <li><strong>Khởi tạo:</strong> Bàn chơi bắt đầu với một số cột (đống) chứa các vật phẩm (viên gạch, que diêm hoặc viên sỏi).</li>
+                        <li><strong>Luân phiên:</strong> Hai người chơi lần lượt thực hiện nước đi của mình theo từng lượt.</li>
+                        <li><strong>Quy tắc lấy vật:</strong> Đến lượt của mình, người chơi <strong>bắt buộc chọn duy nhất 1 cột</strong> và lấy đi từ cột đó <strong>tối thiểu 1 vật</strong>, tối đa là toàn bộ số vật đang có trong cột đó.</li>
+                        <li><strong>Điều kiện chiến thắng:</strong> Người chơi nào <strong>lấy được vật cuối cùng</strong> trên bàn chơi (làm cho tất cả các cột đều về 0) sẽ là <strong>người giành chiến thắng</strong>!</li>
+                    </ul>
+                </div>
+
+                <div class="rule-section">
+                    <h3>3. Bí quyết chiến thắng (Toán học Nim-Sum / Định lý Bouton)</h3>
+                    <p>
+                        Theo định lý của nhà toán học <strong>Charles L. Bouton</strong>, chìa khóa để xác định thế trận nằm ở hệ nhị phân và phép toán logic <strong>XOR (&oplus;)</strong>, gọi là <strong>Nim-sum</strong>:
+                    </p>
+                    <div class="nimsum-box">
+                        <div class="nimsum-item win-pos">
+                            <strong>⚡ Trạng thái Mất cân bằng (Nim-sum &ne; 0 — Thế Thắng):</strong>
+                            <p>Luôn tồn tại ít nhất một nước đi hợp lệ giúp đưa tổng XOR của các cột về đúng bằng <code>0</code>, đẩy đối phương vào thế bí.</p>
+                        </div>
+                        <div class="nimsum-item lose-pos">
+                            <strong>🛡️ Trạng thái Cân bằng (Nim-sum = 0 — Thế Thua):</strong>
+                            <p>Bất kể bạn lấy bao nhiêu vật ở cột nào, trạng thái kế tiếp chắc chắn sẽ biến thành <code>Nim-sum &ne; 0</code>. Nếu đối thủ không mắc sai lầm, người đang ở trạng thái <code>Nim-sum = 0</code> sẽ thua.</p>
+                        </div>
+                    </div>
+                    <p class="rule-example">
+                        <em>Ví dụ:</em> Với 3 cột có <code>[3, 4, 5]</code> vật, ta có <code>3 &oplus; 4 &oplus; 5 = 2 &ne; 0</code> (Thế thắng). Chỉ cần lấy <strong>2 vật ở cột 1</strong> để đưa bàn chơi về <code>[1, 4, 5]</code> vì <code>1 &oplus; 4 &oplus; 5 = 0</code>!
+                    </p>
+                </div>
+
+                <div class="rule-section">
+                    <h3>4. Tiện ích &amp; Phím tắt trên giao diện</h3>
+                    <ul class="rule-list">
+                        <li><strong>Click 1 lần / Double-click:</strong> Click để chọn số vật từ đỉnh cột xuống con trỏ; Double-click để lấy ngay lập tức.</li>
+                        <li><strong>Độ khó AI &amp; Phân tích Nim-Sum:</strong> Có 3 mức AI (Dễ / Trung bình / Khó) và nút <strong>🔍 Nim-Sum</strong> hiển thị tổng XOR cùng gợi ý nước đi tối ưu.</li>
+                        <li><strong>Hoàn tác &amp; Lịch sử:</strong> Bấm <strong>↩ Hoàn tác</strong> (hoặc <code>Ctrl + Z</code>) để quay lại nước trước, nhấn <code>Enter</code> để lấy vật và <code>Esc</code> để hủy chọn.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="got-it-rules-btn" class="btn primary-btn">ĐÃ HIỂU LUẬT CHƠI</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="/eel.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
